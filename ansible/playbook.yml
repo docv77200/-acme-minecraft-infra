@@ -1,0 +1,85 @@
+---
+- name: Configure Minecraft Server with Docker
+  hosts: minecraft
+  become: yes
+  vars:
+    minecraft_version: "latest"
+    minecraft_port: 25565
+    minecraft_memory: "2G"
+    minecraft_data_dir: "/opt/minecraft"
+    minecraft_eula: "TRUE"
+
+  tasks:
+    - name: Update system packages
+      dnf:
+        name: "*"
+        state: latest
+        update_cache: yes
+
+    - name: Install required packages
+      dnf:
+        name:
+          - docker
+          - git
+        state: present
+
+    - name: Start and enable Docker service
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ec2-user to docker group
+      user:
+        name: ec2-user
+        groups: docker
+        append: yes
+
+    - name: Create Minecraft data directory
+      file:
+        path: "{{ minecraft_data_dir }}"
+        state: directory
+        mode: '0755'
+        owner: ec2-user
+        group: ec2-user
+
+    - name: Copy Minecraft systemd service file
+      template:
+        src: minecraft.service.j2
+        dest: /etc/systemd/system/minecraft.service
+        mode: '0644'
+      notify: reload systemd
+
+    - name: Copy Minecraft environment file
+      template:
+        src: minecraft.env.j2
+        dest: /etc/minecraft.env
+        mode: '0644'
+
+    - name: Enable Minecraft service
+      systemd:
+        name: minecraft
+        enabled: yes
+        daemon_reload: yes
+
+    - name: Pull Minecraft Docker image
+      docker_image:
+        name: "itzg/minecraft-server"
+        tag: "{{ minecraft_version }}"
+        source: pull
+
+    - name: Start Minecraft service
+      systemd:
+        name: minecraft
+        state: started
+
+    - name: Wait for Minecraft server to be ready
+      wait_for:
+        port: "{{ minecraft_port }}"
+        delay: 10
+        timeout: 300
+
+  handlers:
+    - name: reload systemd
+      systemd:
+        daemon_reload: yes

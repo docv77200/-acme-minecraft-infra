@@ -1,0 +1,8 @@
+# Copy this file to inventory.ini and replace with your server IP
+# cp inventory.ini.example inventory.ini
+
+[minecraft]
+minecraft_server ansible_host=YOUR_SERVER_IP ansible_user=ec2-user
+
+[minecraft:vars]
+ansible_python_interpreter=/usr/bin/python3

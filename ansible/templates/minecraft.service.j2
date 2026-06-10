@@ -1,0 +1,45 @@
+[Unit]
+Description=Minecraft Server
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+RemainAfterExit=no
+Restart=always
+RestartSec=10
+EnvironmentFile=/etc/minecraft.env
+
+# Pull latest image on restart
+ExecStartPre=/usr/bin/docker pull itzg/minecraft-server:{{ minecraft_version }}
+
+# Remove old container if exists
+ExecStartPre=-/usr/bin/docker rm -f minecraft-server
+
+# Start Minecraft server container
+ExecStart=/usr/bin/docker run --rm \
+  --name minecraft-server \
+  -p {{ minecraft_port }}:25565 \
+  -v {{ minecraft_data_dir }}:/data \
+  -e EULA=${EULA} \
+  -e MEMORY=${MEMORY} \
+  -e TYPE=${TYPE} \
+  -e DIFFICULTY=${DIFFICULTY} \
+  -e MAX_PLAYERS=${MAX_PLAYERS} \
+  -e VIEW_DISTANCE=${VIEW_DISTANCE} \
+  -e ENABLE_RCON=${ENABLE_RCON} \
+  -e RCON_PASSWORD=${RCON_PASSWORD} \
+  itzg/minecraft-server:{{ minecraft_version }}
+
+# Proper shutdown - sends stop command to Minecraft server
+ExecStop=/usr/bin/docker exec minecraft-server rcon-cli stop
+ExecStop=/usr/bin/docker stop -t 60 minecraft-server
+
+# Cleanup
+ExecStopPost=-/usr/bin/docker rm -f minecraft-server
+
+TimeoutStartSec=300
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
