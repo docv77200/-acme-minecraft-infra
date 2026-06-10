@@ -22,7 +22,7 @@ check_command ansible
 check_command aws
 check_command nmap
 
-echo "✓ All required tools are installed"
+echo "[OK] All required tools are installed"
 echo ""
 
 # Check AWS credentials
@@ -32,7 +32,7 @@ if ! aws sts get-caller-identity &> /dev/null; then
     echo "Please run: aws configure"
     exit 1
 fi
-echo "✓ AWS credentials configured"
+echo "[OK] AWS credentials configured"
 echo ""
 
 # Check for terraform.tfvars
@@ -43,7 +43,7 @@ if [ ! -f terraform/terraform.tfvars ]; then
     exit 1
 fi
 
-echo "✓ Configuration files ready"
+echo "[OK] Configuration files ready"
 echo ""
 echo "Setup complete! You can now run:"
 echo "  ./scripts/deploy.sh"

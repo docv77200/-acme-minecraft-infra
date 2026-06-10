@@ -40,7 +40,7 @@ if [ ! -f inventory.ini ]; then
     cp inventory.ini.example inventory.ini
 fi
 sed -i.bak "s/YOUR_SERVER_IP/$SERVER_IP/g" inventory.ini
-echo "✓ Updated Ansible inventory"
+echo "[OK] Updated Ansible inventory"
 echo ""
 
 echo "Step 5: Waiting for instance to be ready (60 seconds)..."
@@ -52,7 +52,7 @@ MAX_RETRIES=10
 RETRY_COUNT=0
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
     if ansible minecraft -m ping; then
-        echo "✓ SSH connection successful"
+        echo "[OK] SSH connection successful"
         break
     else
         RETRY_COUNT=$((RETRY_COUNT+1))

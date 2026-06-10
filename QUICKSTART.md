@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get your Minecraft server running in under 10 minutes!
+Get your Minecraft server running in under 10 minutes.
 
 ## Prerequisites Checklist
 
@@ -36,7 +36,7 @@ nmap -sV -Pn -p T:25565 <your-server-ip>
 
 ## Common Values
 
-**terraform/terraform.tfvars**:
+terraform/terraform.tfvars:
 ```hcl
 aws_region       = "us-east-1"
 instance_type    = "t3.medium"
@@ -44,7 +44,7 @@ key_name         = "your-key-name"
 ssh_allowed_cidr = "YOUR.IP/32"
 ```
 
-**ansible/ansible.cfg**:
+ansible/ansible.cfg:
 ```ini
 private_key_file = ~/.ssh/your-key.pem
 ```
@@ -60,4 +60,4 @@ private_key_file = ~/.ssh/your-key.pem
 
 ## Need Help?
 
-See the full [README.md](README.md) for detailed instructions and troubleshooting.
+See the full README.md for detailed instructions and troubleshooting.
